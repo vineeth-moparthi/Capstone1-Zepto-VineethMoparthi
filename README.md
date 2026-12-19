@@ -36,3 +36,29 @@ Saved data/clean_daily_sales.csv
   A blank (`NaN`) means sales for that SKU on that day were either unrecorded or removed as an impossible entry error (`> 1,000` in Rule 4). It does **not** mean zero units were sold.
 * **Would filling it invent information?**
   Yes. Filling blanks with `0` would invent zero-sale days that did not happen, artificially pulling down the weekly average (`R1`) and understating both baselines and forecasts. Leaving them blank allows SQLite's `AVG()` to ignore missing days and scale the observed days cleanly to a 7-day week.
+```
+## B3. Top 3 SKUs per Category by 4-Week Forecast Value (`sql/02_rank_forecast.sql`)
+
+Top 3 SKUs in each category ranked by 4-week forecast INR value (weeks 145–148), along with each SKU's percentage share of its category total.
+
+### Run Output (`python run_sql.py sql/02_rank_forecast.sql`)
+```text
+     category  category_rank sku_id             sku_name  total_units  sku_value_inr  category_share_pct
+    Beverages              1 SKU025   Rose Sharbat 750ml      3881.55     1009204.84               30.52
+    Beverages              2 SKU024  Coconut Water 200ml      2607.24      860388.74               26.02
+    Beverages              3 SKU022   Filter Coffee 250g      4907.62      760680.77               23.00
+Diyas & Decor              1 SKU012   Rangoli Colour Set      2230.56     1070670.31               37.12
+Diyas & Decor              2 SKU011 Clay Diya Pack of 12      1641.46      878182.87               30.45
+Diyas & Decor              3 SKU015  Torana Door Hanging      1617.23      363876.34               12.62
+   Dry Fruits              1 SKU006         Almonds 500g      1811.93     1938768.08               24.49
+   Dry Fruits              2 SKU007         Cashews 500g      1830.24     1894293.35               23.93
+   Dry Fruits              3 SKU008         Raisins 500g      1749.08     1609152.36               20.33
+       Snacks              1 SKU016     Namkeen Mix 400g      6053.98     1119986.18               36.65
+       Snacks              2 SKU020  Masala Peanuts 200g      3286.56      591581.14               19.36
+       Snacks              3 SKU018          Chakli 250g      4530.72      475725.02               15.57
+      Staples              1 SKU029            Sugar 1kg      5475.38     3449487.32               28.42
+      Staples              2 SKU026     Sunflower Oil 1L      3447.43     2982037.90               24.57
+      Staples              3 SKU030           Ghee 500ml      4818.30     2794611.31               23.03
+       Sweets              1 SKU005     Rasgulla Tin 1kg      2344.56     1582578.82               27.90
+       Sweets              2 SKU004 Motichoor Ladoo 500g      2830.26     1273620.09               22.46
+       Sweets              3 SKU002      Soan Papdi 500g      1520.09     1254076.05               22.11
