@@ -278,3 +278,30 @@ This document traces the complete, reproducible execution pipeline from raw synt
 
 ---
 
+## Model Card
+
+### Scope & Data
+* **What is forecast:** Weekly SKU-level demand (`forecast_units`, `value_inr`, and 95% bands) for 30 qualifying SKUs in a Zepto Mumbai dark-store cluster across weeks 145–148 (origin 144, ending `2025-10-05`), plus a separate cold-start extension for `SKU031`–`SKU033`.
+* **Data & period:** Synthetic daily sales (`raw_daily_sales.csv`, cleaned to `30,324` rows), `sku_master.csv` (33 SKUs, 6 categories), and `calendar.csv` covering 148 weeks (`2023-01-02` to `2025-11-02`).
+
+### Method (5 Lines)
+1. Clean daily sales (drop duplicates, normalize `sku_id`, parse `price_inr`, blank `units_sold > 1,000`, keep blanks as `NaN`).
+2. Aggregate to weekly demand per SKU as `7 * AVG(units_sold)` over non-blank days (R1).
+3. Compute each SKU's baseline as the mean `weekly_units` of non-festive weeks in `W-12` to `W-1`, requiring at least 4 weeks (R2).
+4. Compute category-festival multipliers as the mean `weekly_units / baseline` ratio across prior festive weeks `<= origin` (R3–R4).
+5. Multiply baseline by the category multiplier for festive weeks (`1.0` otherwise) and attach 95% relative-error bands (R5).
+
+### Accuracy Bounds (Backtest: Origins 94, 113, 134)
+* **C2 MAPE:** Overall `[model_mape]%` vs `[no_uplift_mape]%` (no-uplift); Festive `[fest_model_mape]%` vs `[fest_no_uplift_mape]%`; Non-festive `[nonfest_model_mape]%` vs `[nonfest_no_uplift_mape]%`.
+* **C3 Band:** Mean relative error $\mu =$ `[mu]`, SD $s =$ `[s]`; `[within_1s]%` within $\mu \pm 1s$ (68% rule), `[within_2s]%` within $\mu \pm 2s$ (95% rule); `[coverage]%` of backtest actuals inside the 95% band.
+
+### Drift Risks & Re-Fit Triggers
+1. **Festive uplift shift:** Watch rolling festive-week MAPE; re-fit if festive MAPE exceeds `1.5x` the backtest festive MAPE.
+2. **Baseline level shift:** Watch latest 4-week non-festive MAPE; re-fit if it exceeds `1.5x` the backtest non-festive MAPE.
+3. **Systematic bias:** Watch rolling 4-week mean relative error ($\mu$); re-fit if $|\mu| > 0.10$ for two consecutive origins.
+
+### Limitations
+1. The dataset is **synthetic** and does not capture real-world supply disruptions.
+2. Each festival has only **two or three past occurrences**, making category multipliers sensitive to single-year anomalies.
+3. The data excludes **promotions, stockouts, weather, and competitor pricing**, so unexplained demand swings remain cause unknown.
+
