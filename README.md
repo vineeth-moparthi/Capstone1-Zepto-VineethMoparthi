@@ -1,69 +1,4 @@
-# Capstone1-Zepto-VineethMoparthi
-
-## A3. Data Cleaning (`clean_data.py`)
-
-### Cleaning Rules Applied (in order)
-1. **Rule 1:** Drop exact duplicate rows.
-2. **Rule 2:** Strip spaces from `sku_id` and convert to uppercase.
-3. **Rule 3:** Convert `selling_price` text (e.g., `"560"` or `"Rs. 560"`) into an integer column `price_inr`.
-4. **Rule 4:** Set `units_sold` above `1,000` (entry errors) to blank (`NaN`).
-5. **Rule 5:** Keep all other blank `units_sold` values as blank (`NaN`); do not fill with `0`.
-
-### Run Output (`python clean_data.py`)
-```text
-Before Rule 1: 30374 rows, 96 SKUs
-After Rule 1:  30324 rows, 96 SKUs
-
-Before Rule 2: 30324 rows, 96 SKUs
-After Rule 2:  30324 rows, 33 SKUs
-
-Before Rule 3: 30324 rows, 33 SKUs
-After Rule 3:  30324 rows, 33 SKUs
-
-Before Rule 4: 30324 rows, 33 SKUs
-After Rule 4:  30324 rows, 33 SKUs | Blanked: 12 
-
-Before Rule 5: 30324 rows, 33 SKUs
-After Rule 5:  30324 rows, 33 SKUs | Total blanks: 254 
-
-Saved data/clean_daily_sales.csv
-
-### Blank `units_sold` Questions
-
-* **Do I need this column?**
-  Yes. `units_sold` is the core demand metric required to compute `weekly_units` (R1), baselines (R2), festive multipliers (R3–R4), and the 4-week forecast (R5).
-* **What does a blank mean?**
-  A blank (`NaN`) means sales for that SKU on that day were either unrecorded or removed as an impossible entry error (`> 1,000` in Rule 4). It does **not** mean zero units were sold.
-* **Would filling it invent information?**
-  Yes. Filling blanks with `0` would invent zero-sale days that did not happen, artificially pulling down the weekly average (`R1`) and understating both baselines and forecasts. Leaving them blank allows SQLite's `AVG()` to ignore missing days and scale the observed days cleanly to a 7-day week.
-```
-## B3. Top 3 SKUs per Category by 4-Week Forecast Value (`sql/02_rank_forecast.sql`)
-
-Top 3 SKUs in each category ranked by 4-week forecast INR value (weeks 145–148), along with each SKU's percentage share of its category total.
-
-### Run Output (`python run_sql.py sql/02_rank_forecast.sql`)
-```text
-     category  category_rank sku_id             sku_name  total_units  sku_value_inr  category_share_pct
-    Beverages              1 SKU025   Rose Sharbat 750ml      3881.55     1009204.84               30.52
-    Beverages              2 SKU024  Coconut Water 200ml      2607.24      860388.74               26.02
-    Beverages              3 SKU022   Filter Coffee 250g      4907.62      760680.77               23.00
-Diyas & Decor              1 SKU012   Rangoli Colour Set      2230.56     1070670.31               37.12
-Diyas & Decor              2 SKU011 Clay Diya Pack of 12      1641.46      878182.87               30.45
-Diyas & Decor              3 SKU015  Torana Door Hanging      1617.23      363876.34               12.62
-   Dry Fruits              1 SKU006         Almonds 500g      1811.93     1938768.08               24.49
-   Dry Fruits              2 SKU007         Cashews 500g      1830.24     1894293.35               23.93
-   Dry Fruits              3 SKU008         Raisins 500g      1749.08     1609152.36               20.33
-       Snacks              1 SKU016     Namkeen Mix 400g      6053.98     1119986.18               36.65
-       Snacks              2 SKU020  Masala Peanuts 200g      3286.56      591581.14               19.36
-       Snacks              3 SKU018          Chakli 250g      4530.72      475725.02               15.57
-      Staples              1 SKU029            Sugar 1kg      5475.38     3449487.32               28.42
-      Staples              2 SKU026     Sunflower Oil 1L      3447.43     2982037.90               24.57
-      Staples              3 SKU030           Ghee 500ml      4818.30     2794611.31               23.03
-       Sweets              1 SKU005     Rasgulla Tin 1kg      2344.56     1582578.82               27.90
-       Sweets              2 SKU004 Motichoor Ladoo 500g      2830.26     1273620.09               22.46
-       Sweets              3 SKU002      Soan Papdi 500g      1520.09     1254076.05               22.11
-
-       # Zepto SKU-Level Demand Forecasting — Execution Flow
+# Zepto SKU-Level Demand Forecasting — Execution Flow
 
 This document traces the complete, reproducible execution pipeline from raw synthetic data generation through forecasting, backtesting, AI SQL auditing, cold-start extension, and final decision-memo verification.
 
@@ -92,30 +27,30 @@ This document traces the complete, reproducible execution pipeline from raw synt
 * **Console Output:**
   ```text
   Before Rule 1: 30374 rows, 96 SKUs
-After Rule 1:  30324 rows, 96 SKUs
-
-Before Rule 2: 30324 rows, 96 SKUs
-After Rule 2:  30324 rows, 33 SKUs
-
-Before Rule 3: 30324 rows, 33 SKUs
-After Rule 3:  30324 rows, 33 SKUs
-
-Before Rule 4: 30324 rows, 33 SKUs
-After Rule 4:  30324 rows, 33 SKUs | Blanked: 12 
-
-Before Rule 5: 30324 rows, 33 SKUs
-After Rule 5:  30324 rows, 33 SKUs | Total blanks: 254 
-
-Saved data/clean_daily_sales.csv
-
-### Blank `units_sold` Questions
-
-* **Do I need this column?**
-  Yes. `units_sold` is the core demand metric required to compute `weekly_units` (R1), baselines (R2), festive multipliers (R3–R4), and the 4-week forecast (R5).
-* **What does a blank mean?**
-  A blank (`NaN`) means sales for that SKU on that day were either unrecorded or removed as an impossible entry error (`> 1,000` in Rule 4). It does **not** mean zero units were sold.
-* **Would filling it invent information?**
-  Yes. Filling blanks with `0` would invent zero-sale days that did not happen, artificially pulling down the weekly average (`R1`) and understating both baselines and forecasts. Leaving them blank allows SQLite's `AVG()` to ignore missing days and scale the observed days cleanly to a 7-day week.
+  After Rule 1:  30324 rows, 96 SKUs
+  
+  Before Rule 2: 30324 rows, 96 SKUs
+  After Rule 2:  30324 rows, 33 SKUs
+  
+  Before Rule 3: 30324 rows, 33 SKUs
+  After Rule 3:  30324 rows, 33 SKUs
+  
+  Before Rule 4: 30324 rows, 33 SKUs
+  After Rule 4:  30324 rows, 33 SKUs | Blanked: 12 
+  
+  Before Rule 5: 30324 rows, 33 SKUs
+  After Rule 5:  30324 rows, 33 SKUs | Total blanks: 254 
+  
+  Saved data/clean_daily_sales.csv
+  
+  ### Blank `units_sold` Questions
+  
+  * **Do I need this column?**
+    Yes. `units_sold` is the core demand metric required to compute `weekly_units` (R1), baselines (R2), festive multipliers (R3–R4), and the 4-week forecast (R5).
+  * **What does a blank mean?**
+    A blank (`NaN`) means sales for that SKU on that day were either unrecorded or removed as an impossible entry error (`> 1,000` in Rule 4). It does **not** mean zero units were sold.
+  * **Would filling it invent information?**
+    Yes. Filling blanks with `0` would invent zero-sale days that did not happen, artificially pulling down the weekly average (`R1`) and understating both baselines and forecasts. Leaving them blank allows SQLite's `AVG()` to ignore missing days and scale the observed days cleanly to a 7-day week.
   ```
 
 ---
@@ -130,7 +65,8 @@ Saved data/clean_daily_sales.csv
 * **File Generated:** `data/weekly_demand.csv`
 * **Verification Output (`len(df)` and `df.sku_id.nunique()`):**
   ```text
-  [Paste weekly_demand.csv row count and unique SKU count verification here]
+  4332
+  33
   ```
 
 ---
@@ -145,7 +81,18 @@ Saved data/clean_daily_sales.csv
 * **File Generated:** `outputs/forecast_next4w.csv`
 * **Console Output (Cluster Forecast by Week & Cold-Start SKUs Left Out):**
   ```text
-  [Paste B2 weekly cluster totals and excluded cold-start SKUs from forecast.py here]
+  Saved outputs/forecast_next4w.csv (120 rows)
+
+  === B2: Cluster Forecast by Week (Origin 144) ===
+  Week 145 (2025-10-06, Non-festive): 17,603.72 units | INR 6,908,890.53
+  Week 146 (2025-10-13, Diwali run-up): 23,751.00 units | INR 9,592,994.64
+  Week 147 (2025-10-20, Diwali): 29,851.66 units | INR 12,222,899.34
+  Week 148 (2025-10-27, Post-Diwali): 16,500.83 units | INR 6,245,978.73
+  
+  === Cold-Start SKUs Left Out (< 4 non-festive weeks) ===
+  - SKU031: Dark Chocolate Gift Box (Sweets, launched 2025-09-08)
+  - SKU032: Sugar-Free Mithai Box (Sweets, launched 2025-09-08)
+  - SKU033: Eco Clay Diya Set (Diyas & Decor, launched 2025-09-08)
   ```
 
 ---
@@ -159,7 +106,25 @@ Saved data/clean_daily_sales.csv
 * **Purpose:** Uses CTEs and window functions (`RANK()` and `SUM() OVER (PARTITION BY category)`) to return the top 3 SKUs in each category by 4-week forecast INR value and their percentage share of category value.
 * **Console Output:**
   ```text
-  [Paste 18-row top-3-per-category ranking table from 02_rank_forecast.sql here]
+   category  category_rank sku_id             sku_name  total_units  sku_value_inr  category_share_pct
+    Beverages              1 SKU025   Rose Sharbat 750ml      3881.55     1009204.84               30.52
+    Beverages              2 SKU024  Coconut Water 200ml      2607.24      860388.74               26.02
+    Beverages              3 SKU022   Filter Coffee 250g      4907.62      760680.77               23.00
+  Diyas & Decor              1 SKU012   Rangoli Colour Set      2230.56     1070670.31               37.12
+  Diyas & Decor              2 SKU011 Clay Diya Pack of 12      1641.46      878182.87               30.45
+  Diyas & Decor              3 SKU015  Torana Door Hanging      1617.23      363876.34               12.62
+     Dry Fruits              1 SKU006         Almonds 500g      1811.93     1938768.08               24.49
+     Dry Fruits              2 SKU007         Cashews 500g      1830.24     1894293.35               23.93
+     Dry Fruits              3 SKU008         Raisins 500g      1749.08     1609152.36               20.33
+         Snacks              1 SKU016     Namkeen Mix 400g      6053.98     1119986.18               36.65
+         Snacks              2 SKU020  Masala Peanuts 200g      3286.56      591581.14               19.36
+         Snacks              3 SKU018          Chakli 250g      4530.72      475725.02               15.57
+        Staples              1 SKU029            Sugar 1kg      5475.38     3449487.32               28.42
+        Staples              2 SKU026     Sunflower Oil 1L      3447.43     2982037.90               24.57
+        Staples              3 SKU030           Ghee 500ml      4818.30     2794611.31               23.03
+         Sweets              1 SKU005     Rasgulla Tin 1kg      2344.56     1582578.82               27.90
+         Sweets              2 SKU004 Motichoor Ladoo 500g      2830.26     1273620.09               22.46
+         Sweets              3 SKU002      Soan Papdi 500g      1520.09     1254076.05               22.11
   ```
 
 ---
@@ -174,7 +139,34 @@ Saved data/clean_daily_sales.csv
 * **Files Generated / Updated:** `outputs/backtest.csv`, `outputs/forecast_next4w.csv`
 * **Console Output (C2 MAPE Tables & C3 Accuracy Band Metrics):**
   ```text
-  [Paste C2 overall/festive/category MAPE tables and C3 relative-error band output here]
+  === C1: Saved outputs/backtest.csv (360 rows) ===
+
+  === C2: Overall MAPE (%) ===
+   model_mape  no_uplift_mape
+         8.81           16.22
+  
+  === C2: Festive vs Non-Festive MAPE (%) ===
+    week_type  ape_model  ape_no_uplift
+  Non-festive       7.69           7.69
+      Festive      10.39          28.17
+  
+  === C2: MAPE by Category (%) ===
+       category  ape_model  ape_no_uplift
+         Sweets       7.92          22.10
+      Beverages       7.93          11.05
+        Staples       8.17           9.21
+         Snacks       8.70          16.27
+  Diyas & Decor      10.07          20.11
+     Dry Fruits      10.10          18.59
+  
+  === C3: Relative Error & Accuracy Band ===
+  Mean relative error (mu): 0.0192
+  Std dev of relative error (s): 0.1115
+  Within mu +/- 1s: 66.94% (empirical rule: 68%)
+  Within mu +/- 2s: 96.94% (empirical rule: 95%)
+  Backtest actuals inside 95% band: 96.67%
+  
+  Updated outputs/forecast_next4w.csv with lower_units and upper_units.
   ```
 
 ---
@@ -189,11 +181,23 @@ Saved data/clean_daily_sales.csv
 * **Purpose:** Runs the supplied uncleaned AI draft query against `raw_daily_sales` (week 95, festive weeks included in baseline) and compares it against the corrected query on `weekly_demand` (week 96 Diwali, `is_festive_week = 0` in baseline window 84–95).
 * **Console Output — Raw Draft (`sql/draft_raw.sql`):**
   ```text
-  [Paste draft_raw.sql uplift table here]
+   category  diwali_week_units  base_units  uplift
+    Beverages             3415.0      3036.0    1.12
+  Diyas & Decor             1905.0      1280.0    1.49
+     Dry Fruits             1953.0      1192.0    1.64
+         Snacks             4829.0      3545.0    1.36
+        Staples             4112.0      4034.0    1.02
+         Sweets             2362.0      1600.0    1.48
   ```
 * **Console Output — Corrected Query (`sql/draft_fixed.sql`):**
   ```text
-  [Paste draft_fixed.sql uplift table here]
+  category  diwali_week_units  base_units  uplift
+    Beverages             3970.0      3383.0    1.17
+  Diyas & Decor             3033.0       942.0    3.22
+     Dry Fruits             2689.0      1184.0    2.27
+         Snacks             6813.0      3683.0    1.85
+        Staples             5162.0      4060.0    1.27
+         Sweets             3670.0      1493.0    2.46
   ```
 
 ---
@@ -207,7 +211,10 @@ Saved data/clean_daily_sales.csv
 * **Purpose:** Lists every SKU with fewer than 4 non-festive weeks in weeks 133–144 along with its non-festive week count.
 * **Console Output:**
   ```text
-  [Paste 03_cold_start.sql output table here]
+  sku_id                sku_name      category  non_festive_weeks
+  SKU031 Dark Chocolate Gift Box        Sweets                  2
+  SKU032   Sugar-Free Mithai Box        Sweets                  2
+  SKU033       Eco Clay Diya Set Diyas & Decor                  2
   ```
 
 ---
@@ -222,14 +229,52 @@ Saved data/clean_daily_sales.csv
 * **File Generated:** `outputs/forecast_cold_start.csv`
 * **Console Output (Cold-Start Total, E3c Reality Check & E3d Confidence Intervals):**
   ```text
-  [Paste cold_start.py console output here]
+  === C1: Saved outputs/backtest.csv (360 rows) ===
+
+  === C2: Overall MAPE (%) ===
+   model_mape  no_uplift_mape
+         8.81           16.22
+  
+  === C2: Festive vs Non-Festive MAPE (%) ===
+    week_type  ape_model  ape_no_uplift
+  Non-festive       7.69           7.69
+      Festive      10.39          28.17
+  
+  === C2: MAPE by Category (%) ===
+       category  ape_model  ape_no_uplift
+         Sweets       7.92          22.10
+      Beverages       7.93          11.05
+        Staples       8.17           9.21
+         Snacks       8.70          16.27
+  Diyas & Decor      10.07          20.11
+     Dry Fruits      10.10          18.59
+  
+  === C3: Relative Error & Accuracy Band ===
+  Mean relative error (mu): 0.0192
+  Std dev of relative error (s): 0.1115
+  Within mu +/- 1s: 66.94% (empirical rule: 68%)
+  Within mu +/- 2s: 96.94% (empirical rule: 95%)
+  Backtest actuals inside 95% band: 96.67%
+  
+  Updated outputs/forecast_next4w.csv with lower_units and upper_units.
+  === E3(b): Saved outputs/forecast_cold_start.csv (12 rows) ===
+  Cold-start 4-week total value: INR 4,043,766.29
+  
+  === E3(c): Navratri Weeks 143-144 Reality Check ===
+  sku_id  week_no festival_label  actual_units  predicted_units  ape_pct
+  SKU031      143       Navratri         886.0           764.78    13.68
+  SKU031      144       Navratri         718.0           764.78     6.51
+  SKU032      143       Navratri         804.0           630.66    21.56
+  SKU032      144       Navratri         791.0           630.66    20.27
+  SKU033      143       Navratri         409.0           337.40    17.51
+  SKU033      144       Navratri         370.0           337.40     8.81
+  
+  === E3(d): Baseline 95% Intervals (1.96 * SD / sqrt(n)) ===
+  sku_id  n_weeks  baseline_units  sample_sd  ci_lower  ci_upper
+  SKU031        2           613.0      59.40    530.68    695.32
+  SKU032        2           505.5      84.15    388.88    622.12
+  SKU033        2           304.5      43.13    244.72    364.28
   ```
 
 ---
 
-## Step 10: Decision Memo Summary Verification (Part E1)
-* **Purpose:** Aggregates final figures directly from `outputs/forecast_next4w.csv`, `outputs/forecast_cold_start.csv`, `data/sku_master.csv`, and `outputs/backtest.csv` to verify every number reported in `docs/decision_memo.md`.
-* **Console Output (Cluster Totals, Weekly Totals, Top 5 SKUs, Cold-Start Total & Overall MAPE):**
-  ```text
-  [Paste Step 10 summary verification output here]
-  ```
