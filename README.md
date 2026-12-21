@@ -68,9 +68,8 @@ Diyas & Decor              3 SKU015  Torana Door Hanging      1617.23      36387
 This document traces the complete, reproducible execution pipeline from raw synthetic data generation through forecasting, backtesting, AI SQL auditing, cold-start extension, and final decision-memo verification.
 
 > **Note:** Generated CSV files (`data/*.csv` and `outputs/*.csv`) are stored directly in their respective folders and are referenced below by path rather than printed inline.
-
 ---
-
+```
 ## Step 1: Generate Synthetic Data
 * **Script:** `generate_data.py`
 * **Command:**
