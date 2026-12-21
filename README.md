@@ -278,7 +278,7 @@ This document traces the complete, reproducible execution pipeline from raw synt
 
 ---
 
-## Model Card
+## Model Card (E2)
 
 ### Scope & Data
 * **What is forecast:** Weekly SKU-level demand (`forecast_units`, `value_inr`, and 95% bands) for 30 qualifying SKUs in a Zepto Mumbai dark-store cluster across weeks 145–148 (origin 144, ending `2025-10-05`), plus a separate cold-start extension for `SKU031`–`SKU033`.
