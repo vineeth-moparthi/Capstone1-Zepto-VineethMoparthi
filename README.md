@@ -4,7 +4,7 @@ This document traces the complete, reproducible execution pipeline from raw synt
 
 > **Note:** Generated CSV files (`data/*.csv` and `outputs/*.csv`) are stored directly in their respective folders and are referenced below by path rather than printed inline.
 ---
-```
+
 ## Step 1: Generate Synthetic Data
 * **Script:** `generate_data.py`
 * **Command:**
