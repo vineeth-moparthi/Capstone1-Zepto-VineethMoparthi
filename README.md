@@ -1,3 +1,44 @@
+# Zepto Demand Forecasting Pipeline
+
+End-to-end demand forecasting, backtesting, and cold-start SKU estimation pipeline built with Python (`pandas`) and SQLite.
+
+## Repository Structure
+
+```text
+Capstone-Zepto-VineethMoparthi/
+├── README.md
+├── AI_LOG.md                        # AI-use log & validation note (or under docs/)
+├── Zepto.ipynb                      # Google Colab notebook for full workflow
+├── generate_data.py                 # Synthetic daily sales & master data generator
+├── clean_data.py                    # Daily sales cleaning & data-quality logging
+├── run_sql.py                       # Executes SQLite demand & ranking queries
+├── forecast.py                      # Generates next-4-week SKU demand forecasts
+├── backtest.py                      # Evaluates forecast accuracy via backtesting
+├── cold_start.py                    # Cold-start demand estimation for new SKUs
+├── data/
+│   ├── raw_daily_sales.csv          # Raw daily sales transactions
+│   ├── sku_master.csv               # SKU catalog & category metadata
+│   ├── calendar.csv                 # Date, week, and calendar attributes
+│   ├── clean_daily_sales.csv        # Cleaned daily sales output from clean_data.py
+│   └── weekly_demand.csv            # Aggregated weekly demand dataset
+├── sql/
+│   ├── 01_weekly_demand.sql         # Weekly demand aggregation query
+│   ├── 02_rank_forecast.sql         # Forecast ranking & prioritization query
+│   ├── 03_cold_start.sql            # Cold-start SKU benchmark query
+│   ├── draft_raw.sql                # Initial unedited SQL draft
+│   └── draft_fixed.sql              # Audited and corrected SQL query
+├── outputs/
+│   ├── forecast_next4w.csv          # Next-4-week demand forecast output
+│   ├── backtest.csv                 # Historical backtest metrics & errors
+│   └── forecast_cold_start.csv      # Cold-start SKU forecast output
+├── docs/
+│   ├── decision_memo.md             # Executive decision memo & recommendations
+│   └── execution_flow.md            # Step-by-step pipeline execution & progress log
+└── ai/
+    ├── draft_audit.md               # Audit of AI-generated drafts & SQL fixes
+    └── prompt_library.md            # Prompts used across the forecasting workflow
+```
+
 # Zepto SKU-Level Demand Forecasting — Execution Flow
 
 This document traces the complete, reproducible execution pipeline from raw synthetic data generation through forecasting, backtesting, AI SQL auditing, cold-start extension, and final decision-memo verification.
