@@ -5,7 +5,7 @@ End-to-end demand forecasting, backtesting, and cold-start SKU estimation pipeli
 ## Repository Structure
 
 ```text
-Capstone-Zepto-VineethMoparthi/
+Capstone1-Zepto-VineethMoparthi/
 ├── README.md
 ├── AI_LOG.md                        # AI-use log & validation note (or under docs/)
 ├── generate_data.py                 # Synthetic daily sales & master data generator
@@ -15,21 +15,21 @@ Capstone-Zepto-VineethMoparthi/
 ├── backtest.py                      # Evaluates forecast accuracy via backtesting
 ├── cold_start.py                    # Cold-start demand estimation for new SKUs
 ├── data/
-│   ├── raw_daily_sales.csv          # Raw daily sales transactions
-│   ├── sku_master.csv               # SKU catalog & category metadata
 │   ├── calendar.csv                 # Date, week, and calendar attributes
 │   ├── clean_daily_sales.csv        # Cleaned daily sales output from clean_data.py
-│   └── weekly_demand.csv            # Aggregated weekly demand dataset
+│   ├── raw_daily_sales.csv          # Raw daily sales transactions
+│   ├── sku_master.csv               # SKU catalog & category metadata
+│   ├── weekly_demand.csv            # Aggregated weekly demand dataset
+│   └── outputs/
+│       ├── forecast_next4w.csv      # Next-4-week demand forecast output
+│       ├── backtest.csv             # Historical backtest metrics & errors
+│       └── forecast_cold_start.csv  # Cold-start SKU forecast output
 ├── sql/
 │   ├── 01_weekly_demand.sql         # Weekly demand aggregation query
 │   ├── 02_rank_forecast.sql         # Forecast ranking & prioritization query
 │   ├── 03_cold_start.sql            # Cold-start SKU benchmark query
 │   ├── draft_raw.sql                # Initial unedited SQL draft
 │   └── draft_fixed.sql              # Audited and corrected SQL query
-├── outputs/
-│   ├── forecast_next4w.csv          # Next-4-week demand forecast output
-│   ├── backtest.csv                 # Historical backtest metrics & errors
-│   └── forecast_cold_start.csv      # Cold-start SKU forecast output
 ├── docs/
 │   ├── decision_memo.md             # Executive decision memo & recommendations
 │   └── execution_flow.md            # Step-by-step pipeline execution & progress log
