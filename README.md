@@ -8,7 +8,6 @@ End-to-end demand forecasting, backtesting, and cold-start SKU estimation pipeli
 Capstone-Zepto-VineethMoparthi/
 ├── README.md
 ├── AI_LOG.md                        # AI-use log & validation note (or under docs/)
-├── Zepto.ipynb                      # Google Colab notebook for full workflow
 ├── generate_data.py                 # Synthetic daily sales & master data generator
 ├── clean_data.py                    # Daily sales cleaning & data-quality logging
 ├── run_sql.py                       # Executes SQLite demand & ranking queries
