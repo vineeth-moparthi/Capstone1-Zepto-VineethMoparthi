@@ -32,7 +32,6 @@ Capstone1-Zepto-VineethMoparthi/
 │   └── draft_fixed.sql              # Audited and corrected SQL query
 ├── docs/
 │   ├── decision_memo.md             # Executive decision memo & recommendations
-│   └── execution_flow.md            # Step-by-step pipeline execution & progress log
 └── ai/
     ├── draft_audit.md               # Audit of AI-generated drafts & SQL fixes
     └── prompt_library.md            # Prompts used across the forecasting workflow
