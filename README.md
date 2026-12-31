@@ -20,10 +20,10 @@ Capstone1-Zepto-VineethMoparthi/
 │   ├── raw_daily_sales.csv          # Raw daily sales transactions
 │   ├── sku_master.csv               # SKU catalog & category metadata
 │   ├── weekly_demand.csv            # Aggregated weekly demand dataset
-│   └── outputs/
-│       ├── forecast_next4w.csv      # Next-4-week demand forecast output
-│       ├── backtest.csv             # Historical backtest metrics & errors
-│       └── forecast_cold_start.csv  # Cold-start SKU forecast output
+└── outputs/
+│   ├── forecast_next4w.csv          # Next-4-week demand forecast output
+│   ├── backtest.csv                 # Historical backtest metrics & errors
+│   └── forecast_cold_start.csv      # Cold-start SKU forecast output
 ├── sql/
 │   ├── 01_weekly_demand.sql         # Weekly demand aggregation query
 │   ├── 02_rank_forecast.sql         # Forecast ranking & prioritization query
